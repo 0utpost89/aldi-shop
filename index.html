@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Weekly Shop & Aldi Planner</title>
+
+    <style>
+        :root {
+            --primary: #004d80;
+            --secondary: #0066cc;
+            --accent: #ff8c00;
+            --bg: #f4f7f6;
+            --card-bg: #ffffff;
+            --text: #333333;
+            --text-light: #666666;
+            --border: #e0e0e0;
+            --success: #28a745;
+        }
+
+        * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; -webkit-tap-highlight-color: transparent; }
+        
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 0;
+            padding-bottom: 80px;
+        }
+
+        header {
+            background-color: var(--primary);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            font-size: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 15px;
+        }
+
+        h2, h3 { color: var(--primary); margin-bottom: 10px; font-size: 20px; }
+        
+        .section-card {
+            background: var(--card-bg);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .day-group { margin-bottom: 15px; border-bottom: 1px solid var(--border); padding-bottom: 15px; }
+        .day-group:last-child { border-bottom: none; }
+        .day-label { font-weight: bold; margin-bottom: 5px; display: block; color: var(--secondary); font-size: 18px; }
+        
+        select {
+            width: 100%;
+            padding: 16px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            font-size: 18px;
+            background-color: #f9f9f9;
+            margin-bottom: 10px;
+        }
+
+        .ingredient-list {
+            display: none;
+            background: #f0f4f8;
+            padding: 10px;
+            border-radius: 8px;
+            margin-top: 5px;
+        }
+
+        .item-row {
+            display: flex;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px dashed #ccc;
+        }
+        .item-row:last-child { border-bottom: none; }
+        
+        input[type="checkbox"] {
+            width: 28px;
+            height: 28px;
+            margin-right: 15px;
+            accent-color: var(--primary);
+        }
+
+        .item-name { flex-grow: 1; font-size: 18px; }
+
+        .generate-btn {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background-color: var(--accent);
+            color: white;
+            border: none;
+            padding: 24px;
+            font-size: 20px;
+            font-weight: bold;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.2);
+            z-index: 1000;
+            cursor: pointer;
+        }
+
+        #generated-list-view { display: none; }
+        .aisle-group { margin-bottom: 25px; }
+        .aisle-title {
+            background-color: var(--secondary);
+            color: white;
+            padding: 14px 15px;
+            border-radius: 6px;
+            font-size: 20px;
+            margin-bottom: 10px;
+        }
+        .shop-item {
+            display: flex;
+            align-items: center;
+            background: var(--card-bg);
+            padding: 18px 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        .shop-item.checked {
+            opacity: 0.5;
+            text-decoration: line-through;
+        }
+        .back-btn {
+            background: var(--text-light);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 6px;
+            font-size: 18px;
+            margin-bottom: 20px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1 id="header-title">Weekly Shop Planner</h1>
+    </header>
+
+    <div id="planner-view" class="container">
+        
+        <div class="section-card" id="meals-section">
+            <h2>Evening Meals</h2>
+        </div>
+
+        <div class="section-card">
+            <h2>Lunches</h2>
+            <div class="day-group">
+                <label class="day-label">Paul's Lunch</label>
+                <div class="ingredient-list" style="display: block;" id="pauls-lunch-list"></div>
+            </div>
+            <div class="day-group">
+                <label class="day-label">Em's Lunch</label>
+                <div class="ingredient-list" style="display: block;" id="ems-lunch-list"></div>
+            </div>
+        </div>
+
+        <div class="section-card">
+            <h2>Household & Staples</h2>
+            <div class="day-group"><label class="day-label">Toiletries</label><div class="ingredient-list" style="display: block;" id="toiletries-list"></div></div>
+            <div class="day-group"><label class="day-label">Household</label><div class="ingredient-list" style="display: block;" id="household-list"></div></div>
+            <div class="day-group"><label class="day-label">Cupboard</label><div class="ingredient-list" style="display: block;" id="cupboard-list"></div></div>
+            <div class="day-group"><label class="day-label">Fridge</label><div class="ingredient-list" style="display: block;" id="fridge-list"></div></div>
+            <div class="day-group"><label class="day-label">Other</label><div class="ingredient-list" style="display: block;" id="other-list"></div></div>
+        </div>
+    </div>
+
+    <div id="generated-list-view" class="container">
+        <button class="back-btn" onclick="toggleView()">← Back to Planner</button>
+        <button class="back-btn" style="background-color: var(--secondary); margin-left: 10px;" onclick="shareList()">Share List</button>
+        <div id="shopping-list-container"></div>
+    </div>
+
+    <button class="generate-btn" id="generate-btn" onclick="generateList()">Generate Aldi List</button>
+
+    <script>
+        // --- MEALS DATABASE ---
+        const mealsDatabase = {
+            "Chorizo Pasta (QEM Pg 122)": ["Chorizo", "Spaghetti", "Peppers", "Basil", "Tomato Puree", "Chopped Tomatoes", "Garlic", "Red Wine Vinegar"],
+            "Slow Cooker Chicken": ["Chicken", "Curry Powder", "Garam Masala", "Chilli Powder", "Onion", "Garlic", "Tomato Puree", "Yoghurt", "Coconut Milk", "Butter", "Rice"],
+            "Korma": ["Garam Masala", "Turmeric", "Chicken", "Onion", "Garlic", "Ginger", "Chilli Powder", "Coriander Powder", "Passata", "Cream", "Yoghurt", "Rice"],
+            "Alfredo Pasta": ["Chicken", "Garlic", "Diced Bacon", "Spinach", "Cream", "Penne/Fusilli Pasta", "Parmesan Cheese", "Parsley"],
+            "Meatballs": ["Meatballs", "Pasta", "Chopped Tomatoes (x2)", "Worcestershire Sauce", "Soy Sauce", "Red Wine Vinegar", "Mixed Herbs", "Diced Bacon", "Onion"],
+            "Chicken Biryani (QEM Pg 153)": ["Chicken", "Salad Tomatoes", "Green Beans", "Onion", "Garlic", "Ginger", "Chilli", "Curry Powder", "Cumin", "Fresh Coriander", "Ground Coriander", "Basmati Rice", "Chicken Stock Cube", "Lemon Juice", "Yoghurt", "Mango Chutney"],
+            "Quick Dal (ED Pg 92)": ["Rapeseed Oil", "Cumin Seeds", "Red Chilli Flakes", "Onion", "Garlic", "Ginger", "Cumin", "Coriander", "Turmeric", "Salt", "Green Lentils", "Chopped Tomatoes", "Vegetable Stock Cube", "Fresh Coriander", "Greek Style Yoghurt", "Naan Bread"],
+            "Stew": ["Diced Beef", "Flour", "Salt", "Pepper", "Garlic", "Onion", "Potatoes", "Carrots", "Celery", "Beef Stock", "Paprika", "Worcestershire Sauce", "Frozen Peas", "Dumplings"],
+            "Beef Curry": ["Diced Beef", "Garlic", "Ginger", "Chilli", "Curry Paste", "Chopped Tomatoes", "Onion", "Tomato Puree", "Rice"],
+            "Chicken & Chorizo Jambalaya": ["Olive Oil", "Celery", "Garlic", "Peppers (x2)", "Chopped Tomatoes", "Basmati Rice", "Chicken Stock Cube", "Sprinkle of Parsley", "Chorizo", "Onion"],
+            "One Pot Chili": ["Onion", "Garlic", "Beef Mince", "Chilli Flakes/Fresh Chilli", "Chopped Tomatoes", "Beef Stock", "Mixed Herbs", "Kidney Beans", "Rice", "Plain Yoghurt"],
+            "Cajun Pasta": ["Chicken", "Chorizo", "Garlic", "Onion", "Peppers (x2)", "Tagliatelle Pasta", "Chicken Stock", "Cream", "Parmesan", "Cajun Seasoning"],
+            "Mongolian Beef": ["Beef", "Brown Sugar", "Soy Sauce", "Spring Onions", "Sesame Oil", "Ginger", "Garlic", "Rice", "Broccoli"],
+            "Tikka Masala (FF Pg 145)": ["Chicken", "Rice", "Naan Bread", "Chopped Tomatoes", "Yoghurt", "Chilli Flakes", "Garam Masala", "Smoked Paprika", "Curry Powder", "Salt", "Ginger", "Garlic", "Oil", "Onion", "Tomato Puree", "Chopped Coriander"],
+            "Pesto Chicken Pasta (FF Pg 145)": ["300g Tagliatelle", "Oil", "Chicken", "Pesto", "Salt"],
+            "Quiche": ["Quiche", "Chips", "Baked Beans", "Onion Rings"],
+            "Burger Night": ["Burgers", "Buns", "Lettuce", "Tomato", "Chips", "Baked Beans", "Onion Rings", "Sliced Cheese"],
+            "Pizza Fakeaway": ["Pizza (x2)", "Instant Noodles (x3)"],
+            "BBQ Sausage Skewers (Hello Fresh)": ["Sausages", "Peppers", "Red Onion", "BBQ Sauce", "Cheese", "Bamboo Skewers", "Honey", "Rocket", "Chips", "Cider Vinegar"],
+            "Beef & Broccoli Stir Fry (ED Pg 156)": ["Brown Rice", "450g Steak", "Cornflour", "Groundnut Oil", "Cashew Nuts (60g)", "1 Red Onion", "Garlic", "Ginger", "Broccoli", "Soy Sauce", "Oyster Sauce", "Vegetable Stock Cube", "Fresh Coriander"],
+            "Slow Cooked Beef with Root Veg (ED Pg 158)": ["1kg Beef Brisket", "Oil", "Salt", "Beef Stock", "Worcestershire Sauce", "Brown Sauce", "Black Pepper", "Carrots (400g)", "Parsnips (400g)", "Swede (400g)", "Chives"],
+            "Chicken and chips": ["Chicken", "Chips", "Marinade", "Frozen Mixed Veg"],
+            "Roast dinner": ["Sliced Beef", "Sliced Chicken", "Potatoes", "Cauliflower", "Broccoli", "Stuffing", "Yorkshire Puds", "Gravy", "Carrots"]
+        };
+
+        // --- STAPLES & LUNCHES ---
+        const staticCategories = {
+            "pauls-lunch": ["Sourdough Bread", "Sliced Beef", "Sliced Chicken", "Rocket", "Lettuce", "Tomato", "Cucumber", "Crisps", "Peanut Butter", "Apples", "Dates", "Cashew Nuts"],
+            "ems-lunch": ["Bread", "Sliced Cheese", "Cheese Spread", "Sandwich Pickle", "Chutney", "Cheese Rolls", "Ham", "Marmite", "Crisps", "Skinny Whips", "Lattes", "Banana", "Tinned Soups"],
+            "toiletries": ["Roll-on", "Antiperspirant", "Razors", "Shower Gel", "Mouthwash", "Toothpaste"],
+            "household": ["Loo Roll", "Kitchen Spray", "Kitchen Roll 4pk", "Bathroom Spray", "Leather Wipes", "Bin Bags", "Washing Up Liquid", "Scourers", "Cat Food", "Cat Litter", "Floor Cleaner", "Furniture Polish", "Bleach"],
+            "cupboard": ["Decaf Teabags", "Ketchup", "Mayo", "Honey", "Bread", "Belvita", "Cereal", "Eggs", "Decaf Coffee", "Biscuits", "Pepper", "Sleep Tea"],
+            "fridge": ["Butter", "Apples", "Pears", "Banana", "Avocado", "Orange", "Milk 4pt", "Milk 2pt", "Pop"],
+            "other": ["Ice Cream"]
+        };
+
+        const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+
+        window.onload = () => {
+            const mealsSection = document.getElementById('meals-section');
+            
+            days.forEach(day => {
+                const group = document.createElement('div');
+                group.className = 'day-group';
+                
+                const label = document.createElement('label');
+                label.className = 'day-label';
+                label.innerText = day;
+                
+                const select = document.createElement('select');
+                select.innerHTML = `<option value="">Select a meal...</option>`;
+                Object.keys(mealsDatabase).forEach(meal => {
+                    select.innerHTML += `<option value="${meal}">${meal}</option>`;
+                });
+
+                const listDiv = document.createElement('div');
+                listDiv.className = 'ingredient-list';
+                listDiv.id = `list-${day}`;
+
+                select.addEventListener('change', (e) => loadMealIngredients(e.target.value, listDiv.id));
+
+                group.appendChild(label);
+                group.appendChild(select);
+                group.appendChild(listDiv);
+                mealsSection.appendChild(group);
+            });
+
+            Object.keys(staticCategories).forEach(cat => {
+                const container = document.getElementById(`${cat}-list`);
+                if(container) {
+                    staticCategories[cat].forEach(item => {
+                        container.innerHTML += createCheckboxRow(item, false, 'static');
+                    });
+                }
+            });
+        };
+
+        function loadMealIngredients(mealName, listId) {
+            const listDiv = document.getElementById(listId);
+            listDiv.innerHTML = '';
+            
+            if (!mealName) {
+                listDiv.style.display = 'none';
+                return;
+            }
+
+            const ingredients = mealsDatabase[mealName];
+            ingredients.forEach(item => {
+                listDiv.innerHTML += createCheckboxRow(item, true, 'meal-item');
+            });
+            listDiv.style.display = 'block';
+        }
+
+        function createCheckboxRow(itemName, isChecked, itemClass) {
+            const checkedAttr = isChecked ? 'checked' : '';
+            return `
+                <label class="item-row">
+                    <input type="checkbox" class="${itemClass} list-checkbox" value="${itemName}" ${checkedAttr}>
+                    <span class="item-name">${itemName}</span>
+                </label>
+            `;
+        }
+
+        // Helper to get base item name without quantity suffix
+        function getBaseItemName(item) {
+            return item.replace(/\s*\(x\d+\)\s*$/, '').trim();
+        }
+
+        // Helper to parse ingredient into base item and per-meal quantity
+        function parseIngredient(ingredient) {
+            const match = ingredient.match(/^(.*?)\s*\(x(\d+)\)\s*$/);
+            if (match) {
+                return { baseItem: match[1].trim(), quantity: parseInt(match[2], 10) };
+            }
+            return { baseItem: ingredient.trim(), quantity: 1 };
+        }
+
+        // --- ALDI AISLE ROUTING LOGIC ---
+        function categorizeItem(item) {
+            const lowerItem = item.toLowerCase();
+            
+            // PRIORITY OVERRIDE 1: ROLLS - MUST COME FIRST!
+            if (lowerItem.includes("loo roll") || 
+                lowerItem.includes("kitchen roll") || 
+                lowerItem.includes("toilet roll") || 
+                lowerItem.includes("roll-on")) {
+                return "8. Household & Pets 🧻";
+            }
+
+            // PRIORITY OVERRIDES: Catches compound words & exceptions before standard matching
+            if (lowerItem.includes("chopped tomato") || 
+                lowerItem.includes("tomato puree") || 
+                lowerItem.includes("baked bean") || 
+                lowerItem.includes("kidney bean") ||
+                lowerItem.includes("stock") ||
+                lowerItem.includes("coconut milk") ||
+                lowerItem.includes("passata") ||
+                lowerItem.includes("paste")) {
+                return "6. Cupboard & Pantry 🥫";
+            }
+            if (lowerItem.includes("onion ring")) {
+                return "7. Frozen ❄️";
+            }
+            if (lowerItem.includes("black pepper")) {
+                return "3. Herbs & Spices 🌿";
+            }
+            if (lowerItem.includes("fresh coriander")) {
+                return "1. Fresh Produce 🥦";
+            }
+            
+            // STANDARD AISLES
+            const aisles = {
+                "1. Fresh Produce 🥦": ["apple", "pear", "banana", "avocado", "orange", "pepper", "onion", "tomato", "spinach", "broccoli", "bean", "lettuce", "cucumber", "rocket", "lemon", "carrot", "parsnip", "swede", "celery", "chive", "potato", "salad", "cauliflower"],
+                "2. Bakery 🍞": ["bread", "bun", "naan"],
+                "3. Herbs & Spices 🌿": ["garlic", "ginger", "chilli", "herb", "masala", "powder", "paprika", "cumin", "turmeric", "coriander", "basil", "parsley", "seasoning", "salt"],
+                "4. Fresh Meat 🥩": ["chicken", "bacon", "beef", "meatball", "sausage", "chorizo", "steak", "brisket", "ham", "mince", "burger", "sliced beef", "sliced chicken"],
+                "5. Chilled & Dairy 🥛": ["butter", "milk", "yoghurt", "cream", "cheese", "parmesan", "egg", "quiche"],
+                "6. Cupboard & Pantry 🥫": ["pasta", "spaghetti", "puree", "vinegar", "rice", "sauce", "oil", "sugar", "lentil", "flour", "noodle", "coffee", "tea", "ketchup", "mayo", "honey", "cereal", "biscuit", "peanut butter", "pickle", "chutney", "marmite", "cashew", "nut", "date", "crisp", "whip", "latte", "dumpling", "marinade", "stuffing", "gravy", "tinned soups", "yorkshire puds"],
+                "7. Frozen ❄️": ["ice cream", "frozen", "chip", "ring", "pizza", "frozen mixed veg"],
+                "8. Household & Pets 🧻": ["roll-on", "antiperspirant", "razor", "shower gel", "mouthwash", "toothpaste", "loo roll", "spray", "wipe", "bin bag", "liquid", "scourer", "cleaner", "polish", "bleach", "cat"],
+                "9. Drinks 🧃": ["pop", "water", "juice"]
+            };
+
+            for (const [category, keywords] of Object.entries(aisles)) {
+                if (keywords.some(kw => lowerItem.includes(kw))) {
+                    return category;
+                }
+            }
+            return "6. Cupboard & Pantry 🥫";
+        }
+
+        let shoppingListData; // Store categorized items for PDF download
+
+        function generateList() {
+            const checkboxes = document.querySelectorAll('.list-checkbox:checked');
+            if(checkboxes.length === 0) {
+                alert("You haven't selected any items yet!");
+                return;
+            }
+
+            const itemTotals = {};
+            checkboxes.forEach(cb => {
+                const ingredient = cb.value;
+                const { baseItem, quantity } = parseIngredient(ingredient);
+                itemTotals[baseItem] = (itemTotals[baseItem] || 0) + quantity;
+            });
+
+            shoppingListData = {};
+            Object.keys(itemTotals).forEach(baseItem => {
+                const category = categorizeItem(baseItem);
+                if(!shoppingListData[category]) shoppingListData[category] = [];
+                const total = itemTotals[baseItem];
+                const displayItem = total > 1 ? `${baseItem} (x${total})` : baseItem;
+                shoppingListData[category].push(displayItem);
+            });
+
+            // Save the shopping list data to localStorage
+            localStorage.setItem('aldiShoppingListData', JSON.stringify(shoppingListData));
+            localStorage.removeItem('aldiShoppingListState'); // Reset state
+
+            const container = document.getElementById('shopping-list-container');
+            container.innerHTML = '';
+
+            Object.keys(shoppingListData).sort().forEach(cat => {
+                const group = document.createElement('div');
+                group.className = 'aisle-group';
+                
+                const title = document.createElement('div');
+                title.className = 'aisle-title';
+                title.innerText = cat;
+                group.appendChild(title);
+
+                shoppingListData[cat].forEach(item => {
+                    const itemDiv = document.createElement('label');
+                    itemDiv.className = 'shop-item';
+                    const itemId = `item-${cat}-${item}`.replace(/[^a-zA-Z0-9]/g, '-');
+                    itemDiv.innerHTML = `
+                        <input type="checkbox" id="${itemId}" onchange="saveChecklistState()">
+                        <span class="item-name">${item}</span>
+                    `;
+                    group.appendChild(itemDiv);
+                });
+
+                container.appendChild(group);
+            });
+
+            toggleView();
+        }
+
+        function generateListText() {
+            let text = "Aldi Shopping List\n";
+            Object.keys(shoppingListData).sort().forEach(cat => {
+                text += `\n${cat}\n`;
+                shoppingListData[cat].forEach(item => {
+                    text += `${item}\n`;
+                });
+            });
+            return text;
+        }
+
+        async function copyToClipboard() {
+            if (!shoppingListData) {
+                alert("Please generate a shopping list first!");
+                return;
+            }
+            try {
+                await navigator.clipboard.writeText(generateListText());
+                alert("Shopping list copied to clipboard! Paste into Google Keep, then tap the checklist icon (square with checkmark) at the bottom to turn it into checkboxes!");
+            } catch (err) {
+                console.error("Failed to copy: ", err);
+                alert("Failed to copy to clipboard!");
+            }
+        }
+
+        function exportTextFile() {
+            if (!shoppingListData) {
+                alert("Please generate a shopping list first!");
+                return;
+            }
+            const blob = new Blob([generateListText()], { type: "text/plain" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "Aldi-Shopping-List.txt";
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        async function shareList() {
+            if (!shoppingListData) {
+                alert("Please generate a shopping list first!");
+                return;
+            }
+            if (navigator.share) {
+                try {
+                    await navigator.share({
+                        title: "Aldi Shopping List",
+                        text: generateListText()
+                    });
+                } catch (err) {
+                    console.error("Error sharing: ", err);
+                    alert("Couldn't share the list— try copying it instead!");
+                }
+            } else {
+                alert("Sharing isn't supported on this device— try copying the list instead!");
+            }
+        }
+
+        function saveChecklistState() {
+            const state = {};
+            const checkboxes = document.querySelectorAll('#shopping-list-container input[type="checkbox"]');
+            checkboxes.forEach(cb => {
+                state[cb.id] = cb.checked;
+                // Also update the parent's class
+                if (cb.checked) {
+                    cb.parentElement.classList.add('checked');
+                } else {
+                    cb.parentElement.classList.remove('checked');
+                }
+            });
+            localStorage.setItem('aldiShoppingListState', JSON.stringify(state));
+        }
+
+        function loadChecklistState() {
+            const savedData = localStorage.getItem('aldiShoppingListData');
+            const savedState = localStorage.getItem('aldiShoppingListState');
+            
+            if (savedData) {
+                shoppingListData = JSON.parse(savedData);
+                
+                const container = document.getElementById('shopping-list-container');
+                container.innerHTML = '';
+
+                Object.keys(shoppingListData).sort().forEach(cat => {
+                    const group = document.createElement('div');
+                    group.className = 'aisle-group';
+                    
+                    const title = document.createElement('div');
+                    title.className = 'aisle-title';
+                    title.innerText = cat;
+                    group.appendChild(title);
+
+                    shoppingListData[cat].forEach(item => {
+                        const itemDiv = document.createElement('label');
+                        itemDiv.className = 'shop-item';
+                        const itemId = `item-${cat}-${item}`.replace(/[^a-zA-Z0-9]/g, '-');
+                        
+                        const isChecked = savedState ? JSON.parse(savedState)[itemId] : false;
+                        
+                        itemDiv.innerHTML = `
+                            <input type="checkbox" id="${itemId}" onchange="saveChecklistState()" ${isChecked ? 'checked' : ''}>
+                            <span class="item-name">${item}</span>
+                        `;
+                        
+                        if (isChecked) {
+                            itemDiv.classList.add('checked');
+                        }
+                        
+                        group.appendChild(itemDiv);
+                    });
+
+                    container.appendChild(group);
+                });
+                
+                return true;
+            }
+            return false;
+        }
+
+        function toggleView() {
+            const planner = document.getElementById('planner-view');
+            const listObj = document.getElementById('generated-list-view');
+            const btn = document.getElementById('generate-btn');
+            const header = document.getElementById('header-title');
+
+            if (planner.style.display === 'none') {
+                planner.style.display = 'block';
+                listObj.style.display = 'none';
+                btn.style.display = 'block';
+                header.innerText = "Weekly Shop Planner";
+                window.scrollTo(0,0);
+            } else {
+                // If we have saved data, load it instead of doing nothing
+                if (!shoppingListData) {
+                    loadChecklistState();
+                }
+                planner.style.display = 'none';
+                listObj.style.display = 'block';
+                btn.style.display = 'none';
+                header.innerText = "Aldi Shopping List";
+                window.scrollTo(0,0);
+            }
+        }
+    </script>
+</body>
+</html>
